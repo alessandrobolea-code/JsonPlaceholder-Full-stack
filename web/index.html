@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mini JSONPlaceholder</title>
+    <link rel="stylesheet" href="stile.css">
+</head>
+<body>
+
+    <!-- ======================================================
+         Header
+         ====================================================== -->
+    <header>
+        <div class="contenitore">
+            <h1>Mini JSONPlaceholder</h1>
+            <p>Frontend per le nostre API REST</p>
+        </div>
+    </header>
+
+    <div class="contenitore">
+
+        <!-- ==================================================
+             Navigazione
+             ================================================== -->
+        <nav>
+            <button id="nav-utenti" class="attivo">Utenti</button>
+            <button id="nav-post">Post</button>
+            <button id="nav-commenti">Commenti</button>
+            <button id="nav-login" class="nav-auth">Accedi</button>
+            <button id="nav-logout" class="btn-pericolo nascosta nav-auth">Disconnettiti</button>
+        </nav>
+
+        <div id="statistiche">Caricamento statistiche...</div>
+
+        <!-- ==================================================
+             Sezione Login
+             ================================================== -->
+        <section id="sezione-login" class="nascosta">
+            <h2>Accesso</h2>
+            <form id="form-login">
+                <h3>Login</h3>
+                <label for="login-email">Email</label>
+                <input type="email" id="login-email" placeholder="mario@email.com" required>
+                <label for="login-password">Password</label>
+                <input type="password" id="login-password" placeholder="password" required>
+                <button type="submit">Accedi</button>
+            </form>
+            <p id="stato-login" class="stato-login">Non sei autenticato</p>
+        </section>
+
+        <!-- ==================================================
+             Sezione Utenti
+             ================================================== -->
+        <section id="sezione-utenti">
+            <h2>Utenti</h2>
+
+            <div id="wrapper-utente" class="form-espandibile">
+            <button type="button" class="btn-espandi" data-form="form-utente" data-label="Nuovo Utente">▼ Nuovo Utente</button>
+            <form id="form-utente" class="collassato">
+                <label for="utente-nome">Nome</label>
+                <input type="text" id="utente-nome" placeholder="Es. Yoshi Verde" required>
+                <label for="utente-email">Email</label>
+                <input type="email" id="utente-email" placeholder="Es. yoshi@email.com" autocomplete="off" required>
+                <label for="utente-citta">Citta (opzionale)</label>
+                <input type="text" id="utente-citta" placeholder="Es. Isola Yoshi">
+                <label for="utente-cf">Codice Fiscale</label>
+                <div class="campo-con-bottone">
+                    <input type="text" id="utente-cf" placeholder="Es. RSSMRA90A01H501A"
+                           pattern="^[A-Za-z]{6}[0-9]{2}[A-Za-z][0-9]{2}[A-Za-z][0-9]{3}[A-Za-z]$"
+                           maxlength="16" required>
+                    <button type="button" class="btn-secondario" id="btn-calcola-cf">Calcola CF</button>
+                </div>
+                <label for="utente-sesso">Sesso</label>
+                <select id="utente-sesso" required>
+                    <option value="">-- Seleziona --</option>
+                    <option value="M">Maschio</option>
+                    <option value="F">Femmina</option>
+                    <option value="Altro">Altro</option>
+                </select>
+                <label for="utente-data-nascita">Data di Nascita (opzionale)</label>
+                <input type="date" id="utente-data-nascita">
+                <label for="utente-telefono">Telefono (opzionale)</label>
+                <input type="tel" id="utente-telefono" placeholder="Es. +39 06 1234567">
+                <label for="utente-password">Password</label>
+                <input type="password" id="utente-password" placeholder="Minimo 8 caratteri" minlength="8" autocomplete="new-password" required>
+                <div class="azioni-form">
+                    <button type="submit" id="btn-submit-utente">Crea Utente</button>
+                    <button type="button" id="btn-annulla-utente" class="btn-secondario nascosta">Annulla</button>
+                </div>
+            </form>
+            </div>
+
+            <input type="text" id="ricerca-utenti" placeholder="Cerca utenti...">
+
+            <div id="lista-utenti"></div>
+        </section>
+
+        <!-- ==================================================
+             Sezione Post
+             ================================================== -->
+        <section id="sezione-post" class="nascosta">
+            <div id="breadcrumb-post" class="breadcrumb"></div>
+            <h2 id="titolo-post">Post</h2>
+
+            <div id="wrapper-post" class="form-espandibile">
+            <button type="button" class="btn-espandi" data-form="form-post" data-label="Nuovo Post">▼ Nuovo Post</button>
+            <form id="form-post" class="collassato">
+                <h3>Nuovo Post</h3>
+                <label for="post-titolo">Titolo</label>
+                <input type="text" id="post-titolo" placeholder="Es. Il mio primo post" required>
+                <label for="post-corpo">Corpo</label>
+                <textarea id="post-corpo" placeholder="Scrivi il contenuto del post..." required></textarea>
+                <button type="submit">Crea Post</button>
+            </form>
+            </div>
+
+            <input type="text" id="ricerca-post" placeholder="Cerca post...">
+
+            <div id="lista-post"></div>
+            <div id="paginazione-post" class="paginazione"></div>
+        </section>
+
+        <!-- ==================================================
+             Sezione Commenti
+             ================================================== -->
+        <section id="sezione-commenti" class="nascosta">
+            <div id="breadcrumb-commenti" class="breadcrumb"></div>
+            <h2 id="titolo-commenti">Commenti</h2>
+
+            <div id="wrapper-commento" class="form-espandibile">
+            <button type="button" class="btn-espandi" data-form="form-commento" data-label="Nuovo Commento">▼ Nuovo Commento</button>
+            <form id="form-commento" class="collassato">
+                <h3>Nuovo Commento</h3>
+                <label for="commento-postId">Post ID</label>
+                <input type="number" id="commento-postId" placeholder="Es. 1" required>
+                <label for="commento-nome">Nome</label>
+                <input type="text" id="commento-nome" placeholder="Es. Mario Rossi" required>
+                <label for="commento-email">Email</label>
+                <input type="email" id="commento-email" placeholder="Es. mario@email.com" required>
+                <label for="commento-corpo">Corpo</label>
+                <textarea id="commento-corpo" placeholder="Scrivi il commento..." required></textarea>
+                <button type="submit">Crea Commento</button>
+            </form>
+            </div>
+
+            <input type="text" id="ricerca-commenti" placeholder="Cerca commenti...">
+
+            <div id="lista-commenti"></div>
+        </section>
+
+    </div>
+
+    <!-- ======================================================
+         Modal — Calcolatore Codice Fiscale
+         ====================================================== -->
+    <div id="modal-cf" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3>Calcola Codice Fiscale</h3>
+                <button type="button" id="modal-cf-chiudi">✕</button>
+            </div>
+            <form id="form-calcola-cf">
+                <label for="cf-cognome">Cognome</label>
+                <input type="text" id="cf-cognome" placeholder="Es. Rossi" required>
+                <label for="cf-nome">Nome</label>
+                <input type="text" id="cf-nome" placeholder="Es. Mario" required>
+                <label for="cf-sesso">Sesso</label>
+                <select id="cf-sesso" required>
+                    <option value="">-- Seleziona --</option>
+                    <option value="M">Maschio</option>
+                    <option value="F">Femmina</option>
+                </select>
+                <label for="cf-data">Data di Nascita</label>
+                <input type="date" id="cf-data" required>
+                <label for="cf-comune">Comune di Nascita</label>
+                <input type="text" id="cf-comune" list="lista-comuni"
+                       placeholder="Es. Roma — H501" required>
+                <datalist id="lista-comuni">
+                    <option value="Agrigento — I177">
+                    <option value="Alessandria — A182">
+                    <option value="Ancona — A271">
+                    <option value="Aosta — A326">
+                    <option value="Arezzo — A390">
+                    <option value="Ascoli Piceno — A462">
+                    <option value="Asti — A479">
+                    <option value="Avellino — A509">
+                    <option value="Bari — A662">
+                    <option value="Belluno — A757">
+                    <option value="Benevento — A783">
+                    <option value="Bergamo — A794">
+                    <option value="Biella — A859">
+                    <option value="Bologna — A944">
+                    <option value="Bolzano — A952">
+                    <option value="Brescia — B157">
+                    <option value="Brindisi — B180">
+                    <option value="Cagliari — B354">
+                    <option value="Caltanissetta — B429">
+                    <option value="Campobasso — B519">
+                    <option value="Caserta — B963">
+                    <option value="Catania — C351">
+                    <option value="Catanzaro — C352">
+                    <option value="Chieti — C469">
+                    <option value="Como — C933">
+                    <option value="Cosenza — D086">
+                    <option value="Cremona — D150">
+                    <option value="Crotone — D122">
+                    <option value="Cuneo — D205">
+                    <option value="Enna — C342">
+                    <option value="Ferrara — D548">
+                    <option value="Firenze — D612">
+                    <option value="Foggia — D643">
+                    <option value="Forli — D704">
+                    <option value="Frosinone — D810">
+                    <option value="Genova — D969">
+                    <option value="Gorizia — E098">
+                    <option value="Grosseto — E202">
+                    <option value="Imperia — E290">
+                    <option value="Isernia — E335">
+                    <option value="L'Aquila — A345">
+                    <option value="La Spezia — E463">
+                    <option value="Latina — E472">
+                    <option value="Lecce — E506">
+                    <option value="Lecco — E507">
+                    <option value="Livorno — E625">
+                    <option value="Lodi — E648">
+                    <option value="Lucca — E715">
+                    <option value="Macerata — E783">
+                    <option value="Mantova — E897">
+                    <option value="Massa — F023">
+                    <option value="Matera — F052">
+                    <option value="Messina — F158">
+                    <option value="Milano — F205">
+                    <option value="Modena — F257">
+                    <option value="Monza — F704">
+                    <option value="Napoli — F839">
+                    <option value="Novara — F952">
+                    <option value="Nuoro — F979">
+                    <option value="Oristano — G113">
+                    <option value="Padova — G224">
+                    <option value="Palermo — G273">
+                    <option value="Parma — G337">
+                    <option value="Pavia — G388">
+                    <option value="Perugia — G478">
+                    <option value="Pesaro — G453">
+                    <option value="Pescara — G482">
+                    <option value="Piacenza — G535">
+                    <option value="Pisa — G702">
+                    <option value="Pistoia — G713">
+                    <option value="Pordenone — G888">
+                    <option value="Potenza — G942">
+                    <option value="Prato — G999">
+                    <option value="Ragusa — H163">
+                    <option value="Ravenna — H199">
+                    <option value="Reggio Calabria — H224">
+                    <option value="Reggio Emilia — H223">
+                    <option value="Rieti — H282">
+                    <option value="Rimini — H294">
+                    <option value="Roma — H501">
+                    <option value="Rovigo — H620">
+                    <option value="Salerno — H703">
+                    <option value="Sassari — I452">
+                    <option value="Savona — I480">
+                    <option value="Siena — I726">
+                    <option value="Siracusa — I754">
+                    <option value="Sondrio — I829">
+                    <option value="Taranto — L049">
+                    <option value="Teramo — L103">
+                    <option value="Terni — L117">
+                    <option value="Torino — L219">
+                    <option value="Trapani — L331">
+                    <option value="Trento — L378">
+                    <option value="Treviso — L407">
+                    <option value="Trieste — L424">
+                    <option value="Udine — L483">
+                    <option value="Varese — L682">
+                    <option value="Venezia — L736">
+                    <option value="Verbania — L746">
+                    <option value="Vercelli — L750">
+                    <option value="Verona — L781">
+                    <option value="Vicenza — L840">
+                    <option value="Viterbo — M082">
+                </datalist>
+                <p class="modal-nota">Se il comune non è in lista, inserisci direttamente il codice belfiore (es. <strong>H501</strong>).</p>
+                <button type="submit">Calcola e Inserisci</button>
+            </form>
+        </div>
+    </div>
+
+    <script type="module" src="js/app.js"></script>
+</body>
+</html>
